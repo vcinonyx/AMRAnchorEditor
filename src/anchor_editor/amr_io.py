@@ -93,3 +93,52 @@ def read_amr_corpus(path: Path) -> list[AMRRecord]:
     return records
 
 
+def load_conllu(path: Path) -> dict[str, dict]:
+    """CoNLL-U → ``{sent_id: ud_graph}``, keeping morphological FEATS.
+
+    Multi-word-token ranges (``1-2``) and empty nodes (``1.1``) are skipped:
+    the editor anchors to real token ids only. FEATS are flattened into the
+    node dict (``Number=Sing`` → ``{"Number": "Sing"}``) so downstream tools
+    can reuse the same parse without re-reading the file.
+    """
+    graphs: dict[str, dict] = {}
+    sid: str | None = None
+    nodes: dict[str, dict] = {}
+    edges: list[dict] = []
+
+    def flush() -> None:
+        nonlocal sid, nodes, edges
+        if sid is not None and nodes:
+            graphs[sid] = {"nodes": {"0": _ROOT_NODE.copy(), **nodes}, "edges": edges}
+        sid, nodes, edges = None, {}, []
+
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("# sent_id"):
+            flush()
+            sid = line.split("=", 1)[1].strip()
+        elif not line.strip():
+            flush()
+        elif sid is not None and not line.startswith("#"):
+            cols = line.split("\t")
+            if len(cols) < 8 or not cols[0].isdigit():
+                continue  # MWT ranges (1-2) and empty nodes (1.1)
+            tid, form, lemma, upos, xpos, feats, head, deprel = cols[:8]
+            node = {"id": tid, "form": form, "lemma": lemma, "upos": upos}
+            if xpos and xpos != "_":
+                node["xpos"] = xpos
+            if feats and feats != "_":
+                for fv in feats.split("|"):
+                    if "=" in fv:
+                        k, v = fv.split("=", 1)
+                        node[k] = v
+            nodes[tid] = node
+            edges.append({"src": head, "label": deprel, "tar": tid})
+    flush()
+    return graphs
+
+
+#: Sentinel for the dependency root. Deliberately has no "lemma": that is what
+#: keeps it out of alignment scoring.
+_ROOT_NODE = {"id": "0", "form": "_0_"}
+
+

@@ -1,0 +1,12 @@
+# sent_id = tiny-001
+# text = The dog runs.
+1	The	the	DET	DT	Definite=Def|PronType=Art	2	det	_	_
+2	dog	dog	NOUN	NN	Number=Sing	3	nsubj	_	_
+3	runs	run	VERB	VBZ	Number=Sing|Person=3|Tense=Pres	0	root	_	_
+4	.	.	PUNCT	.	_	3	punct	_	_
+
+# sent_id = tiny-002
+# text = Mary sleeps.
+1	Mary	Mary	PROPN	NNP	Number=Sing	2	nsubj	_	_
+2	sleeps	sleep	VERB	VBZ	Number=Sing|Person=3|Tense=Pres	0	root	_	_
+3	.	.	PUNCT	.	_	2	punct	_	_
