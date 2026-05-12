@@ -142,3 +142,71 @@ def load_conllu(path: Path) -> dict[str, dict]:
 _ROOT_NODE = {"id": "0", "form": "_0_"}
 
 
+# ── AMR → graph dict ────────────────────────────────────────────────────────
+
+def amr_vars(penman_str: str) -> dict[str, str]:
+    """Return ``{var: concept}`` for AMR instance nodes only.
+
+    These — and only these — are the anchorable units. Unparseable Penman
+    yields an empty dict rather than raising: one broken sentence must not
+    take down the corpus.
+    """
+    try:
+        graph = penman.decode(penman_str)
+    except Exception:
+        return {}
+
+    return {triple[0]: triple[2] for triple in graph.triples if triple[1] == ":instance"}
+
+
+def penman_to_alignment_graph(penman_str: str) -> dict:
+    """Convert Penman into the minimal graph dict used for alignment.
+
+    Predicate concepts (``run-01``) land under the "pred" key, everything else
+    under "concept" — the aligner strips the sense suffix from the former.
+    Attributes (``:quant 3``, ``:op1 "Mary"``) become synthetic nodes named
+    ``{src}_{role}_{value}`` so literals can participate in matching.
+    """
+    graph = penman.decode(penman_str)
+
+    nodes: dict[str, dict] = {}
+    for instance in graph.instances():
+        concept = instance.target
+        if re.search(r"-\d\d$", concept):
+            nodes[instance.source] = {
+                "pred": concept,
+                "type": "V",
+                "var": instance.source,
+            }
+        else:
+            nodes[instance.source] = {
+                "concept": concept,
+                "type": "V",
+                "var": instance.source,
+            }
+
+    edges: list[dict] = []
+    for edge in graph.edges():
+        edges.append({
+            "src": edge.source,
+            "label": edge.role[1:],
+            "tar": edge.target,
+        })
+
+    for attr in graph.attributes():
+        value = str(attr.target).replace('"', "")
+        var = f"{attr.source}_{attr.role[1:]}_{value}"
+        nodes[var] = {
+            "concept": value,
+            "type": "V",
+            "var": var,
+        }
+        edges.append({
+            "src": attr.source,
+            "label": attr.role[1:],
+            "tar": var,
+        })
+
+    return {"nodes": nodes, "edges": edges, "meta": dict(graph.metadata)}
+
+
