@@ -210,3 +210,58 @@ def penman_to_alignment_graph(penman_str: str) -> dict:
     return {"nodes": nodes, "edges": edges, "meta": dict(graph.metadata)}
 
 
+def combine_name_literals(amr_graph: dict) -> dict:
+    """Fold ``:op`` literals under each name node into one combined literal.
+
+    ``name -op1-> "John" -op2-> "Smith"`` becomes ``name -[]-> "John Smith"``,
+    the shape :func:`~anchor_editor.levenshtein.levenshtein_anchor` expects
+    when it matches a named entity's parent against the surface string.
+    """
+    nodes = dict(amr_graph["nodes"])
+    edges = list(amr_graph["edges"])
+
+    name_vars = [
+        var for var, feats in nodes.items()
+        if feats.get("concept") == "name"
+    ]
+
+    for name_var in name_vars:
+        op_edges = [
+            edge for edge in edges
+            if edge["src"] == name_var and isinstance(edge["label"], str)
+            and edge["label"].startswith("op")
+        ]
+        if not op_edges:
+            continue
+
+        def op_index(edge: dict) -> int:
+            match = re.search(r"\d+$", edge["label"])
+            return int(match.group(0)) if match else 0
+
+        op_edges.sort(key=op_index)
+        literal_vars = [edge["tar"] for edge in op_edges]
+        literal_parts = [
+            nodes[var].get("concept", "")
+            for var in literal_vars
+            if var in nodes
+        ]
+        literal = " ".join(part for part in literal_parts if part)
+        if not literal:
+            continue
+
+        for var in literal_vars:
+            nodes.pop(var, None)
+
+        edges = [edge for edge in edges if edge not in op_edges]
+        combined_var = f"{name_var}_{literal}"
+        nodes[combined_var] = {"concept": literal, "type": "V", "var": combined_var}
+        edges.append({"src": name_var, "label": {}, "tar": combined_var})
+
+    return {"nodes": nodes, "edges": edges, "meta": dict(amr_graph.get("meta", {}))}
+
+
+def alignment_graph(penman_str: str) -> dict:
+    """Penman → the alignment-ready AMR graph (the two steps above, composed)."""
+    return combine_name_literals(penman_to_alignment_graph(penman_str))
+
+
