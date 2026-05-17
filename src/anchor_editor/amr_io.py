@@ -27,6 +27,8 @@ from pathlib import Path
 
 import penman
 
+from .levenshtein import levenshtein_anchor
+
 #: AMR concepts that carry no surface form of their own. ``and``/``or`` and
 #: ``multi-sentence`` are pure structure; ``name`` heads a literal chain whose
 #: parent is anchored instead; ``amr-unknown``/``truth-value`` mark questions.
@@ -140,6 +142,28 @@ def load_conllu(path: Path) -> dict[str, dict]:
 #: Sentinel for the dependency root. Deliberately has no "lemma": that is what
 #: keeps it out of alignment scoring.
 _ROOT_NODE = {"id": "0", "form": "_0_"}
+
+
+def write_conllu(records: list[AMRRecord], parses: dict[str, list[dict]],
+                 out_path: Path) -> Path:
+    """Write 10-column CoNLL-U with ``# sent_id`` / ``# text`` headers.
+
+    ``parses`` maps sent_id to a list of token dicts with the keys
+    ``id form lemma upos xpos feats head deprel``.
+    """
+    lines: list[str] = []
+    for rec in records:
+        lines += [f"# sent_id = {rec.sent_id}", f"# text = {rec.sentence}"]
+        for tok in parses.get(rec.sent_id, []):
+            lines.append("\t".join([
+                str(tok["id"]), tok["form"], tok.get("lemma") or tok["form"],
+                tok.get("upos") or "_", tok.get("xpos") or "_",
+                tok.get("feats") or "_", str(tok.get("head", 0)),
+                tok.get("deprel") or "_", "_", "_",
+            ]))
+        lines.append("")
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return out_path
 
 
 # ── AMR → graph dict ────────────────────────────────────────────────────────
@@ -265,3 +289,71 @@ def alignment_graph(penman_str: str) -> dict:
     return combine_name_literals(penman_to_alignment_graph(penman_str))
 
 
+# ── template + meta building ────────────────────────────────────────────────
+
+def make_ud_token_meta(ud_graph: dict) -> dict[str, dict]:
+    """The per-token payload the UI shows in the token strip."""
+    return {
+        tok_id: {
+            "form": feats.get("form", ""),
+            "lemma": feats.get("lemma", ""),
+            "upos": feats.get("upos", ""),
+        }
+        for tok_id, feats in ud_graph["nodes"].items()
+        if tok_id != "0"
+    }
+
+
+def make_templates(
+    records: list[AMRRecord],
+    ud_graphs: dict[str, dict],
+    *,
+    keep_excluded_anchors: bool = False,
+    include_missing_ud: bool = False,
+) -> tuple[dict[str, dict[str, str]], dict[str, dict], list[str]]:
+    """Build the anchor template and the UI metadata from a corpus.
+
+    Returns ``(template, meta, warnings)`` where template is
+    ``{sent_id: {var: token_id}}`` pre-filled by Levenshtein, and meta is
+    ``{sent_id: {"sentence", "ud_tokens", "vars"}}``. Sentences without a UD
+    parse are reported in warnings and skipped unless ``include_missing_ud``.
+    """
+    template: dict[str, dict[str, str]] = {}
+    meta: dict[str, dict] = {}
+    warnings: list[str] = []
+
+    for record in records:
+        ud_graph = ud_graphs.get(record.sent_id)
+        if ud_graph is None:
+            warnings.append(f"{record.sent_id}: no matching UD parse")
+            if not include_missing_ud:
+                continue
+            ud_graph = {"nodes": {"0": _ROOT_NODE.copy()}, "edges": []}
+
+        labels = amr_vars(record.penman_str)
+        try:
+            anchors = levenshtein_anchor(alignment_graph(record.penman_str), ud_graph)
+        except Exception as exc:
+            warnings.append(f"{record.sent_id}: Levenshtein prefill failed: {exc}")
+            anchors = {}
+
+        if not keep_excluded_anchors:
+            anchors = {
+                var: uid for var, uid in anchors.items()
+                if not is_excluded(labels.get(var, ""))
+            }
+
+        # Keep only real AMR variables in the editable template.
+        anchors = {var: uid for var, uid in anchors.items() if var in labels}
+
+        template[record.sent_id] = anchors
+        meta[record.sent_id] = {
+            "sentence": record.sentence,
+            "ud_tokens": make_ud_token_meta(ud_graph),
+            "vars": {
+                var: {"concept": concept, "excluded": is_excluded(concept)}
+                for var, concept in labels.items()
+            },
+        }
+
+    return template, meta, warnings
