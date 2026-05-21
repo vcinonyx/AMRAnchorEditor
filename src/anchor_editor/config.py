@@ -1,13 +1,20 @@
 """
-config.py — data-folder discovery.
+config.py — data-folder discovery and editor configuration.
 
-Pure path logic: globbing only, no file parsing and no heavy imports. Given a
-folder the tool works out which file is the corpus, which is the CoNLL-U parse,
-and which JSON files are anchor dicts, so that the common case is
+Pure path logic: globbing and validation only, no file parsing and no heavy
+imports. The rules below are the *data-folder contract* (docs/data-formats.md):
 
-    anchor-editor path/to/corpus
+    *.amr.txt              exactly one required (else --amr)
+    *.conllu               zero (generated) or one (else --ud)
+    anchor_dict_meta.json  generated when missing
+    anchor_dict*.json      the working dict; several candidates REFUSE and list
+                           themselves rather than picking one — a silent pick
+                           is how gold annotations get saved into an
+                           auto-generated dict
 
-with no flags at all.
+Inputs are read-only. Saves go to ``--out-dir`` (the data folder by default)
+as ``*.fixed.*.json``, which discovery explicitly excludes, so an output can
+never be mistaken for an input on the next run.
 """
 
 from __future__ import annotations
@@ -17,7 +24,6 @@ from pathlib import Path
 
 META_NAME = "anchor_dict_meta.json"
 TEMPLATE_NAME = "anchor_dict_template.json"
-
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 5006
 
@@ -105,6 +111,75 @@ def _looks_like_amr(path: Path) -> bool:
     except OSError:
         return False
     return "::snt" in head or "::id" in head
+
+
+def _pick_one(kind: str, found: list[Path], explicit: Path | None,
+              flag: str, required: bool) -> Path | None:
+    if explicit is not None:
+        if not explicit.exists():
+            raise ConfigError(f"{flag} does not exist: {explicit}")
+        return explicit
+    if len(found) == 1:
+        return found[0]
+    if not found:
+        if required:
+            raise ConfigError(f"No {kind} file found in the data folder; pass {flag} <path>.")
+        return None
+    listing = "\n".join(f"    {p}" for p in found)
+    raise ConfigError(
+        f"Ambiguous {kind}: {len(found)} candidates in the data folder — refusing to guess.\n"
+        f"{listing}\n"
+        f"Pass one explicitly, e.g.  {flag} {found[0]}"
+    )
+
+
+def resolve_config(
+    data_dir: str | Path,
+    *,
+    out_dir: str | Path | None = None,
+    amr: str | Path | None = None,
+    ud: str | Path | None = None,
+    meta: str | Path | None = None,
+    anchor: str | Path | None = None,
+    prefill: str = "none",
+    host: str = DEFAULT_HOST,
+    port: int = DEFAULT_PORT,
+    no_generate: bool = False,
+    debug: bool = False,
+) -> EditorConfig:
+    """Resolve every path the editor needs, or raise :class:`ConfigError`.
+
+    Explicit arguments always win over discovery. When no ``anchor`` is given
+    and a previous session left a ``*.fixed.latest.json`` for the discovered
+    dict, that file is loaded instead — restarting resumes the work in progress.
+    """
+    data_dir = Path(data_dir).expanduser().resolve()
+    if not data_dir.is_dir():
+        raise ConfigError(f"data dir does not exist or is not a directory: {data_dir}")
+    out = Path(out_dir).expanduser().resolve() if out_dir else data_dir
+    out.mkdir(parents=True, exist_ok=True)
+
+    d = discover(data_dir, out)
+
+    amr_path = _pick_one("AMR corpus (*.amr.txt)", d.amr, _opt_path(amr),
+                         "--amr", required=True)
+    ud_path = _pick_one("CoNLL-U (*.conllu)", d.ud, _opt_path(ud),
+                        "--ud", required=False)
+    anchor_path = _pick_one("anchor dict (anchor_dict*.json)", d.anchors,
+                            _opt_path(anchor), "--anchor", required=False)
+
+    if _opt_path(anchor) is None and anchor_path is not None:
+        anchor_path = d.latest_fixed.get(anchor_path.stem, anchor_path)
+
+    if prefill not in ("none", "levenshtein"):
+        raise ConfigError(f"unknown prefill bootstrap {prefill!r} (none|levenshtein)")
+
+    return EditorConfig(
+        data_dir=data_dir, out_dir=out, amr=amr_path, ud=ud_path,
+        meta=_opt_path(meta) or d.meta, anchor=anchor_path,
+        prefill_bootstrap=prefill,
+        host=host, port=port, no_generate=no_generate, debug=debug,
+    )
 
 
 def _opt_path(value) -> Path | None:
