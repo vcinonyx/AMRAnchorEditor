@@ -1,28 +1,40 @@
 """
 server.py — Flask application factory. Thin routes; all behaviour lives in the
-CorpusStore / SaveManager collaborators.
+CorpusStore / Prefiller / SvgCache / SaveManager collaborators.
 
 There is no module-level state and no argument parsing at import time:
 ``create_app(config)`` builds everything it needs, so the app is constructible
 from tests, from a WSGI server, or from another tool that wants to mount the
-editor.
+editor. See docs/api.md for the endpoint reference.
 """
 
 from __future__ import annotations
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, render_template, request, send_file
 
 from .config import EditorConfig
 from .corpus import CorpusStore
+from .render import SvgCache
 from .saving import SaveManager
 
 
 def create_app(config: EditorConfig, store: CorpusStore | None = None) -> Flask:
     store = store or CorpusStore(config)
+    svg_cache = SvgCache()
     saver = SaveManager(config.out_dir, config.anchor)
 
     app = Flask(__name__)
     app.config["EDITOR"] = {"config": config, "store": store, "saver": saver}
+
+    @app.get("/")
+    def index():
+        return render_template(
+            "index.html",
+            sent_ids=store.sent_ids,
+            dataset=config.label,
+            loaded_anchor=config.anchor.name,
+            save_target=saver.session_file.name,
+        )
 
     @app.get("/sentence/<path:sent_id>")
     def sentence(sent_id: str):
@@ -30,6 +42,13 @@ def create_app(config: EditorConfig, store: CorpusStore | None = None) -> Flask:
         if payload is None:
             return jsonify(error=f"unknown sentence id: {sent_id}"), 404
         return jsonify(payload)
+
+    @app.get("/graphs/<path:sent_id>")
+    def graphs(sent_id: str):
+        if sent_id not in store.meta:
+            return jsonify(error=f"unknown sentence id: {sent_id}"), 404
+        return jsonify(svg_cache.graphs(
+            sent_id, store.amr.get(sent_id, ""), store.ud.get(sent_id)))
 
     @app.post("/save")
     def save():
@@ -56,5 +75,19 @@ def create_app(config: EditorConfig, store: CorpusStore | None = None) -> Flask:
         }
         body["warnings"] = store.warnings
         return jsonify(body)
+
+    @app.get("/download/<kind>")
+    def download(kind: str):
+        if kind == "anchors":
+            saver.save(store.snapshot())   # flush current state first
+            path = saver.latest_file
+        elif kind == "meta":
+            path = config.meta
+        elif kind == "conllu":
+            path = config.ud
+        else:
+            return jsonify(error=f"unknown download kind {kind!r} "
+                                 "(anchors|meta|conllu)"), 400
+        return send_file(path, as_attachment=True, download_name=path.name)
 
     return app
