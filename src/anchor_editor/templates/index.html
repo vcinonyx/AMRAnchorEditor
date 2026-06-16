@@ -41,6 +41,21 @@
     <div id="info-band">
       <div id="sentence"></div>
 
+      <div id="prefill-bar">
+        <span id="prefill-hdr">Pre-fill</span>
+        <select id="prefill-source">
+          {% for src in prefill_sources %}<option value="{{ src }}">{{ src }}</option>{% endfor %}
+        </select>
+        <button class="nav-btn" id="prefill-btn">Suggest</button>
+        <label class="chk-label"
+               title="Also propose for already-anchored variables where the source disagrees">
+          <input type="checkbox" id="prefill-all"> review conflicts
+        </label>
+        <button class="nav-btn" id="prefill-accept-all" hidden>Accept all</button>
+        <span id="prefill-info"></span>
+        <div id="prefill-proposals"></div>
+      </div>
+
       <details id="penman-details" open>
         <summary>Penman</summary>
         <pre id="penman-code"></pre>
@@ -93,6 +108,7 @@
   window.__EDITOR__ = {
     sentIds: {{ sent_ids | tojson }},
     dataset: {{ dataset | tojson }},
+    prefillSources: {{ prefill_sources | tojson }},
   };
 </script>
 <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>

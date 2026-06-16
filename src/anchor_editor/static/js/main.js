@@ -5,6 +5,7 @@ import { state, el, esc } from './state.js';
 import * as api from './api.js';
 import * as graph from './graph.js';
 import * as overlay from './overlay.js';
+import * as prefill from './prefill.js';
 
 // ── click-to-connect ────────────────────────────────────────────────────
 //
@@ -126,6 +127,7 @@ async function loadSentence(sid) {
   state.curSentId = sid;
   state.selectedVar = null;
   state.pendingTok = null;
+  prefill.clear();
 
   el('sent-select').value = sid;
   el('sent-counter').textContent = (state.curIdx + 1) + ' / ' + state.sentIds.length;
@@ -198,6 +200,7 @@ async function copyDict() {
 (function init() {
   overlay.setPickVar(pickVar);
   graph.setPickHandlers(pickVar, pickToken);
+  prefill.init(connectAnchor, refresh);
 
   const sel = el('sent-select');
   state.sentIds.forEach(id => {

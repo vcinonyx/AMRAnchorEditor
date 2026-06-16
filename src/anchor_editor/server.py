@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from flask import Flask, jsonify, render_template, request, send_file
 
+from .aligners import build_prefillers, filter_proposals
 from .config import EditorConfig
 from .corpus import CorpusStore
 from .render import SvgCache
@@ -20,6 +21,7 @@ from .saving import SaveManager
 
 def create_app(config: EditorConfig, store: CorpusStore | None = None) -> Flask:
     store = store or CorpusStore(config)
+    prefillers = build_prefillers()
     svg_cache = SvgCache()
     saver = SaveManager(config.out_dir, config.anchor)
 
@@ -32,6 +34,7 @@ def create_app(config: EditorConfig, store: CorpusStore | None = None) -> Flask:
             "index.html",
             sent_ids=store.sent_ids,
             dataset=config.label,
+            prefill_sources=sorted(prefillers.keys()),
             loaded_anchor=config.anchor.name,
             save_target=saver.session_file.name,
         )
@@ -61,6 +64,22 @@ def create_app(config: EditorConfig, store: CorpusStore | None = None) -> Flask:
     @app.get("/export")
     def export():
         return jsonify(store.snapshot())
+
+    @app.post("/prefill/<path:sent_id>")
+    def prefill(sent_id: str):
+        source = request.args.get("source", "levenshtein")
+        include_all = request.args.get("all") == "1"
+        provider = prefillers.get(source)
+        if provider is None:
+            known = ", ".join(sorted(prefillers))
+            return jsonify(error=f"unknown prefill source {source!r} "
+                                 f"(available: {known})"), 400
+        if sent_id not in store.meta:
+            return jsonify(error=f"unknown sentence id: {sent_id}"), 404
+        proposals = provider.propose(sent_id, store)
+        return jsonify(source=source,
+                       proposals=filter_proposals(proposals, sent_id, store,
+                                                  include_all))
 
     @app.get("/status")
     def status():
