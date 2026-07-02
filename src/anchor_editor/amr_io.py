@@ -62,19 +62,29 @@ def is_excluded(concept: str) -> bool:
 # ── corpus reading ──────────────────────────────────────────────────────────
 
 def read_amr_corpus(path: Path) -> list[AMRRecord]:
+    """:func:`read_amr_text` for a file on disk."""
+    return read_amr_text(path.read_text(encoding="utf-8"))
+
+
+def read_amr_text(text: str) -> list[AMRRecord]:
     """Read AMR blocks with ``# ::id`` and optional ``# ::snt`` / ``# ::tok``.
 
-    Blocks are separated by blank lines. A block without ``::id``, or with no
+    Blocks are separated by blank lines. A block without an id, or with no
     Penman body, is skipped — comment-only preambles are therefore harmless.
+
+    ``# ::sent_id`` is accepted as a spelling of ``# ::id``: the AMR 3.0
+    release files (Little Prince among them) use it, and rejecting them means
+    silently reading zero sentences from a perfectly good corpus. Trailing
+    fields on the same line (``::date``, ``::annotator``) are ignored.
     """
     records: list[AMRRecord] = []
 
-    for block in path.read_text(encoding="utf-8").split("\n\n"):
+    for block in text.split("\n\n"):
         block = block.strip()
         if not block:
             continue
 
-        id_match = re.search(r"^#\s*::id\s+(\S+)", block, flags=re.MULTILINE)
+        id_match = re.search(r"^#\s*::(?:sent_)?id\s+(\S+)", block, flags=re.MULTILINE)
         if not id_match:
             continue
 
@@ -96,6 +106,11 @@ def read_amr_corpus(path: Path) -> list[AMRRecord]:
 
 
 def load_conllu(path: Path) -> dict[str, dict]:
+    """:func:`load_conllu_text` for a file on disk."""
+    return load_conllu_text(path.read_text(encoding="utf-8"))
+
+
+def load_conllu_text(text: str) -> dict[str, dict]:
     """CoNLL-U → ``{sent_id: ud_graph}``, keeping morphological FEATS.
 
     Multi-word-token ranges (``1-2``) and empty nodes (``1.1``) are skipped:
@@ -114,7 +129,7 @@ def load_conllu(path: Path) -> dict[str, dict]:
             graphs[sid] = {"nodes": {"0": _ROOT_NODE.copy(), **nodes}, "edges": edges}
         sid, nodes, edges = None, {}, []
 
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in text.splitlines():
         if line.startswith("# sent_id"):
             flush()
             sid = line.split("=", 1)[1].strip()

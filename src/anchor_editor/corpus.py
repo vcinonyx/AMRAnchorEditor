@@ -17,7 +17,8 @@ from __future__ import annotations
 import json
 import threading
 
-from .amr_io import AMRRecord, amr_vars, is_excluded, load_conllu, read_amr_corpus
+from . import core
+from .amr_io import AMRRecord, load_conllu, read_amr_corpus
 from .config import EditorConfig
 
 
@@ -74,31 +75,26 @@ class CorpusStore:
         return list(self.meta.keys())
 
     def sentence_payload(self, sid: str) -> dict | None:
-        """The ``GET /sentence/<id>`` response, or None for an unknown id."""
+        """The ``GET /sentence/<id>`` response, or None for an unknown id.
+
+        The per-variable view itself is :func:`core.sentence_view`, shared with
+        the web app; this method only supplies it with what the store holds.
+        """
         m = self.meta.get(sid)
         if m is None:
             return None
         with self._lock:
             sent_anchors = dict(self.anchors.get(sid, {}))
         ud_tokens = m.get("ud_tokens", {})
-        variables: dict[str, dict] = {}
-        # Concepts come from the live corpus, falling back to meta: editing the
-        # AMR file and restarting must not require deleting the meta file.
-        concepts = amr_vars(self.amr[sid]) if sid in self.amr else {}
-        merged = {**{v: i.get("concept", "") for v, i in m.get("vars", {}).items()},
-                  **concepts}
-        for var, concept in merged.items():
-            uid = sent_anchors.get(var)
-            variables[var] = {
-                "concept": concept,
-                "excluded": is_excluded(concept),
-                "anchor": uid,
-                "anchor_form": ud_tokens.get(str(uid), {}).get("form") if uid else None,
-            }
         return {
             "sentence": m.get("sentence", ""),
             "ud_tokens": ud_tokens,
-            "vars": variables,
+            # Meta concepts are only a fallback: live Penman wins, so editing
+            # the AMR file and restarting does not require deleting the meta.
+            "vars": core.sentence_view(
+                self.amr.get(sid, ""), ud_tokens, sent_anchors,
+                fallback_vars={v: i.get("concept", "")
+                               for v, i in m.get("vars", {}).items()}),
             "penman": self.amr.get(sid, ""),
         }
 
@@ -109,17 +105,7 @@ class CorpusStore:
         with self._lock:
             anchors = {sid: dict(v) for sid, v in self.anchors.items()}
         for sid in self.sent_ids:
-            concepts = amr_vars(self.amr.get(sid, ""))
-            sent_anchors = anchors.get(sid, {})
-            excluded = sum(1 for c in concepts.values() if is_excluded(c))
-            anchorable = [v for v, c in concepts.items() if not is_excluded(c)]
-            anchored = sum(1 for v in anchorable if v in sent_anchors)
-            row = {
-                "total_vars": len(concepts),
-                "excluded": excluded,
-                "anchored": anchored,
-                "unanchored": len(anchorable) - anchored,
-            }
+            row = core.sentence_counts(self.amr.get(sid, ""), anchors.get(sid, {}))
             sentences[sid] = row
             for k in totals:
                 totals[k] += row[k]

@@ -192,21 +192,22 @@ To deliberately start over from the original, name it: `--anchor <original>`.
 
 ## 5. Extending
 
-**A new pre-fill source.** Implement `name` and `propose(sid, store)` and
-register it in `build_prefillers()`; the dropdown and the accept/conflict
+**A new pre-fill source.** Implement `name` and `propose(penman_str, ud_graph)`
+and register it in `build_prefillers()`; the dropdown and the accept/conflict
 machinery pick it up unchanged:
 
 ```python
 class MyPrefiller:
     name = "mymodel"
 
-    def propose(self, sid, store):
+    def propose(self, penman_str, ud_graph):
         return {"d": "2"}          # {var: token_id}
 ```
 
-`store` gives you `store.amr[sid]` (Penman), `store.ud[sid]` (the dependency
-graph) and `store.anchors` (current state). Return whatever you can; the server
-filters out excluded and already-anchored variables before the UI sees it.
+A provider sees one sentence as plain values and nothing else — no corpus, no
+store, no filesystem. That is what lets the same provider run in this CLI and
+in the stateless web app. Return whatever you can; `core.shape_proposals`
+filters out excluded and already-anchored variables before the UI sees them.
 
 **A different exclusion convention.** `amr_io.is_excluded` is the single
 definition — the UI's greying, the proposal filter, and the `/status` counts all

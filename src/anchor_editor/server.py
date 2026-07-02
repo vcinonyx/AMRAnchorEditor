@@ -12,7 +12,8 @@ from __future__ import annotations
 
 from flask import Flask, jsonify, render_template, request, send_file
 
-from .aligners import build_prefillers, filter_proposals
+from . import core
+from .aligners import build_prefillers
 from .config import EditorConfig
 from .corpus import CorpusStore
 from .render import SvgCache
@@ -76,10 +77,15 @@ def create_app(config: EditorConfig, store: CorpusStore | None = None) -> Flask:
                                  f"(available: {known})"), 400
         if sent_id not in store.meta:
             return jsonify(error=f"unknown sentence id: {sent_id}"), 404
-        proposals = provider.propose(sent_id, store)
+        penman_str = store.amr.get(sent_id, "")
+        proposals = provider.propose(penman_str, store.ud.get(sent_id) or {})
+        payload = store.sentence_payload(sent_id) or {}
+        anchors = {v: i["anchor"] for v, i in payload.get("vars", {}).items()
+                   if i.get("anchor")}
         return jsonify(source=source,
-                       proposals=filter_proposals(proposals, sent_id, store,
-                                                  include_all))
+                       proposals=core.shape_proposals(
+                           proposals, penman_str, payload.get("ud_tokens", {}),
+                           anchors, include_all))
 
     @app.get("/status")
     def status():
