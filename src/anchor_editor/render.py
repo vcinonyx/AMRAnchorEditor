@@ -23,9 +23,19 @@ Any failure degrades to a placeholder paragraph, never a 500.
 
 from __future__ import annotations
 
+import html
 import re
+import shutil
+import subprocess
 
 import penman
+
+#: Guards for the public deployment, where `dot` runs on input from anyone.
+#: A graph past this size is unreadable on screen long before it is slow, so
+#: refusing to draw it costs nothing and removes the "one huge upload pins a
+#: worker" failure. Both are overridden by `web.limits`.
+MAX_NODES = 300
+DOT_TIMEOUT_S = 5.0
 
 _AMR_NODE_STYLE = dict(shape="ellipse", style="filled", fillcolor="#eef2ff",
                        color="#6366f1", fontname="Helvetica", fontsize="12")
@@ -55,8 +65,32 @@ def annotate_svg_nodes(svg: str, attr: str) -> str:
         value = title_m.group(1).strip()
         if '->' in value:
             return block
-        return re.sub(r'<g\b', f'<g {attr}="{value}"', block, count=1)
+        # Escaped because this is user-supplied text going into an attribute.
+        # Nothing today can get a quote this far — penman rejects them in
+        # concepts and literals are stripped before naming — but that is two
+        # accidents away from an injection, not a guarantee.
+        return re.sub(r'<g\b', f'<g {attr}="{html.escape(value, quote=True)}"',
+                      block, count=1)
     return re.sub(r'<g[^>]*class="node"[^>]*>.*?</g>', annotate, svg, flags=re.DOTALL)
+
+
+def run_dot(source: str, timeout: float = DOT_TIMEOUT_S) -> str:
+    """Lay out DOT source with Graphviz, under a wall-clock limit.
+
+    `graphviz.Digraph.pipe()` offers no timeout, so a pathological layout would
+    pin the process forever; the binary is invoked directly to get one.
+    """
+    if shutil.which("dot") is None:
+        raise RuntimeError("Graphviz is not installed (the 'dot' binary is not "
+                           "on PATH).")
+    done = subprocess.run(
+        ["dot", "-Tsvg"], input=source.encode("utf-8"),
+        capture_output=True, timeout=timeout,
+    )
+    if done.returncode != 0:
+        raise RuntimeError(done.stderr.decode("utf-8", "replace").strip()
+                           or f"dot exited {done.returncode}")
+    return done.stdout.decode("utf-8")
 
 
 def _digraph(**attrs):
@@ -66,9 +100,13 @@ def _digraph(**attrs):
     return dot
 
 
-def amr_dot(penman_str: str):
-    """Build the Graphviz object for one AMR, node names = Penman variables."""
-    graph = penman.decode(penman_str)
+def amr_dot(penman_str: str, graph=None):
+    """Build the Graphviz object for one AMR, node names = Penman variables.
+
+    An already-decoded ``graph`` can be passed in by a caller that needed to
+    inspect it first (to size it, say) so it is not decoded twice.
+    """
+    graph = graph if graph is not None else penman.decode(penman_str)
     dot = _digraph(rankdir="TB", ranksep="0.55", nodesep="1.0")
 
     concepts = {t[0]: t[2] for t in graph.triples if t[1] == ":instance"}
@@ -92,13 +130,23 @@ def amr_dot(penman_str: str):
     return dot
 
 
-def amr_svg(penman_str: str) -> str:
+def amr_svg(penman_str: str, *, max_nodes: int = MAX_NODES,
+            timeout: float = DOT_TIMEOUT_S) -> str:
     """Clickable AMR SVG; a placeholder paragraph if it cannot be drawn."""
     try:
-        return annotate_svg_nodes(strip_svg(amr_dot(penman_str).pipe(format="svg")
-                                            .decode("utf-8")), "data-amr-var")
+        graph = penman.decode(penman_str)
+        n = len(graph.instances()) + len(graph.attributes())
+        if n > max_nodes:
+            return (f'<p class="graph-err">Graph not drawn: {n} nodes, over the '
+                    f'{max_nodes}-node display limit. The sentence is still '
+                    f'anchorable from the token strip.</p>')
+        return annotate_svg_nodes(
+            strip_svg(run_dot(amr_dot(penman_str, graph).source, timeout)),
+            "data-amr-var")
+    except subprocess.TimeoutExpired:
+        return '<p class="graph-err">AMR graph timed out while being drawn.</p>'
     except Exception as exc:
-        return f'<p class="graph-err">AMR graph unavailable: {exc}</p>'
+        return f'<p class="graph-err">AMR graph unavailable: {html.escape(str(exc))}</p>'
 
 
 def ud_dot(ud_graph: dict):
@@ -120,13 +168,20 @@ def ud_dot(ud_graph: dict):
     return dot
 
 
-def ud_svg(ud_graph: dict) -> str:
+def ud_svg(ud_graph: dict, *, max_nodes: int = MAX_NODES,
+           timeout: float = DOT_TIMEOUT_S) -> str:
     """Clickable UD dependency-tree SVG."""
     try:
-        return annotate_svg_nodes(strip_svg(ud_dot(ud_graph).pipe(format="svg")
-                                            .decode("utf-8")), "data-ud-id")
+        n = len(ud_graph.get("nodes", {}))
+        if n > max_nodes:
+            return (f'<p class="graph-err">Tree not drawn: {n} tokens, over the '
+                    f'{max_nodes}-node display limit.</p>')
+        return annotate_svg_nodes(strip_svg(run_dot(ud_dot(ud_graph).source, timeout)),
+                                  "data-ud-id")
+    except subprocess.TimeoutExpired:
+        return '<p class="graph-err">UD graph timed out while being drawn.</p>'
     except Exception as exc:
-        return f'<p class="graph-err">UD graph unavailable: {exc}</p>'
+        return f'<p class="graph-err">UD graph unavailable: {html.escape(str(exc))}</p>'
 
 
 class SvgCache:
