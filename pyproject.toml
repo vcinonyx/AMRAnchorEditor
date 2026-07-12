@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "anchor-editor"
-version = "1.0.0"
+version = "1.1.0"
 description = "Browser tool for anchoring AMR variables to Universal Dependencies tokens."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -30,16 +30,28 @@ dependencies = [
 # Only needed to parse a corpus that ships no CoNLL-U file. Kept out of the
 # core because it pulls in torch-scale weight for a one-off preprocessing step.
 parse = ["stanza>=1.5"]
+# Serving the public web mode. Not needed to run it locally.
+deploy = ["gunicorn>=21"]
 dev = ["pytest>=7"]
 
 [project.scripts]
+# Two commands because they are two tools: one opens a folder and writes files,
+# the other opens a port and writes nothing.
 anchor-editor = "anchor_editor.cli:main"
+anchor-editor-web = "anchor_editor.web.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-anchor_editor = ["templates/*.html", "static/*.css", "static/js/*.js"]
+anchor_editor = [
+    "templates/*.html",
+    "static/*.css",
+    "static/js/*.js",
+    "static/js/api/*.js",
+    "static/js/views/*.js",
+    "web/demo/*.json",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

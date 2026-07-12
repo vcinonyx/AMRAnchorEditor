@@ -1,0 +1,1514 @@
+{
+ "format": "anchor-editor-corpus",
+ "version": 1,
+ "name": "FraCaS (10 sentences)",
+ "description": "Ten sentences from the FraCaS textual-inference suite, with gold anchors already in place — open it to see what a finished corpus looks like, or clear an anchor and put it back.",
+ "sentences": [
+  {
+   "sent_id": "fracas-081.hypothesis_yes",
+   "sentence": "Jones signed the contract.",
+   "penman": "(s / sign-02\n   :ARG0 (p / person\n      :name (n / name\n         :op1 \"Jones\")\n      :wiki \"-\")\n   :ARG1 (c / contract))",
+   "ud_tokens": {
+    "1": {
+     "form": "Jones",
+     "lemma": "Jones",
+     "upos": "PROPN"
+    },
+    "2": {
+     "form": "signed",
+     "lemma": "sign",
+     "upos": "VERB"
+    },
+    "3": {
+     "form": "the",
+     "lemma": "the",
+     "upos": "DET"
+    },
+    "4": {
+     "form": "contract",
+     "lemma": "contract",
+     "upos": "NOUN"
+    },
+    "5": {
+     "form": ".",
+     "lemma": ".",
+     "upos": "PUNCT"
+    }
+   },
+   "ud_graph": {
+    "nodes": {
+     "0": {
+      "id": "0",
+      "form": "_0_"
+     },
+     "1": {
+      "id": "1",
+      "form": "Jones",
+      "lemma": "Jones",
+      "upos": "PROPN",
+      "xpos": "NNP",
+      "Number": "Sing"
+     },
+     "2": {
+      "id": "2",
+      "form": "signed",
+      "lemma": "sign",
+      "upos": "VERB",
+      "xpos": "VBD",
+      "Mood": "Ind",
+      "Number": "Sing",
+      "Person": "3",
+      "Tense": "Past",
+      "VerbForm": "Fin"
+     },
+     "3": {
+      "id": "3",
+      "form": "the",
+      "lemma": "the",
+      "upos": "DET",
+      "xpos": "DT",
+      "Definite": "Def",
+      "PronType": "Art"
+     },
+     "4": {
+      "id": "4",
+      "form": "contract",
+      "lemma": "contract",
+      "upos": "NOUN",
+      "xpos": "NN",
+      "Number": "Sing"
+     },
+     "5": {
+      "id": "5",
+      "form": ".",
+      "lemma": ".",
+      "upos": "PUNCT",
+      "xpos": "."
+     }
+    },
+    "edges": [
+     {
+      "src": "2",
+      "label": "nsubj",
+      "tar": "1"
+     },
+     {
+      "src": "0",
+      "label": "root",
+      "tar": "2"
+     },
+     {
+      "src": "4",
+      "label": "det",
+      "tar": "3"
+     },
+     {
+      "src": "2",
+      "label": "obj",
+      "tar": "4"
+     },
+     {
+      "src": "2",
+      "label": "punct",
+      "tar": "5"
+     }
+    ]
+   },
+   "vars": {
+    "s": {
+     "concept": "sign-02",
+     "excluded": false
+    },
+    "p": {
+     "concept": "person",
+     "excluded": false
+    },
+    "n": {
+     "concept": "name",
+     "excluded": true
+    },
+    "c": {
+     "concept": "contract",
+     "excluded": false
+    }
+   }
+  },
+  {
+   "sent_id": "fracas-197.premise_0",
+   "sentence": "John has a genuine diamond.",
+   "penman": "(h / have-03\n   :ARG0 (p / person\n      :name (n / name\n         :op1 \"John\")\n      :wiki \"-\")\n   :ARG1 (d / diamond\n      :mod (g / genuine)))",
+   "ud_tokens": {
+    "1": {
+     "form": "John",
+     "lemma": "John",
+     "upos": "PROPN"
+    },
+    "2": {
+     "form": "has",
+     "lemma": "have",
+     "upos": "VERB"
+    },
+    "3": {
+     "form": "a",
+     "lemma": "a",
+     "upos": "DET"
+    },
+    "4": {
+     "form": "genuine",
+     "lemma": "genuine",
+     "upos": "ADJ"
+    },
+    "5": {
+     "form": "diamond",
+     "lemma": "diamond",
+     "upos": "NOUN"
+    },
+    "6": {
+     "form": ".",
+     "lemma": ".",
+     "upos": "PUNCT"
+    }
+   },
+   "ud_graph": {
+    "nodes": {
+     "0": {
+      "id": "0",
+      "form": "_0_"
+     },
+     "1": {
+      "id": "1",
+      "form": "John",
+      "lemma": "John",
+      "upos": "PROPN",
+      "xpos": "NNP",
+      "Number": "Sing"
+     },
+     "2": {
+      "id": "2",
+      "form": "has",
+      "lemma": "have",
+      "upos": "VERB",
+      "xpos": "VBZ",
+      "Mood": "Ind",
+      "Number": "Sing",
+      "Person": "3",
+      "Tense": "Pres",
+      "VerbForm": "Fin"
+     },
+     "3": {
+      "id": "3",
+      "form": "a",
+      "lemma": "a",
+      "upos": "DET",
+      "xpos": "DT",
+      "Definite": "Ind",
+      "PronType": "Art"
+     },
+     "4": {
+      "id": "4",
+      "form": "genuine",
+      "lemma": "genuine",
+      "upos": "ADJ",
+      "xpos": "JJ",
+      "Degree": "Pos"
+     },
+     "5": {
+      "id": "5",
+      "form": "diamond",
+      "lemma": "diamond",
+      "upos": "NOUN",
+      "xpos": "NN",
+      "Number": "Sing"
+     },
+     "6": {
+      "id": "6",
+      "form": ".",
+      "lemma": ".",
+      "upos": "PUNCT",
+      "xpos": "."
+     }
+    },
+    "edges": [
+     {
+      "src": "2",
+      "label": "nsubj",
+      "tar": "1"
+     },
+     {
+      "src": "0",
+      "label": "root",
+      "tar": "2"
+     },
+     {
+      "src": "5",
+      "label": "det",
+      "tar": "3"
+     },
+     {
+      "src": "5",
+      "label": "amod",
+      "tar": "4"
+     },
+     {
+      "src": "2",
+      "label": "obj",
+      "tar": "5"
+     },
+     {
+      "src": "2",
+      "label": "punct",
+      "tar": "6"
+     }
+    ]
+   },
+   "vars": {
+    "h": {
+     "concept": "have-03",
+     "excluded": false
+    },
+    "p": {
+     "concept": "person",
+     "excluded": false
+    },
+    "n": {
+     "concept": "name",
+     "excluded": true
+    },
+    "d": {
+     "concept": "diamond",
+     "excluded": false
+    },
+    "g": {
+     "concept": "genuine",
+     "excluded": false
+    }
+   }
+  },
+  {
+   "sent_id": "fracas-114.premise_0",
+   "sentence": "Mary used her workstation.",
+   "penman": "(u / use-01\n   :ARG0 (p / person\n      :name (n / name\n         :op1 \"Mary\")\n      :wiki \"-\")\n   :ARG1 (w / workstation))",
+   "ud_tokens": {
+    "1": {
+     "form": "Mary",
+     "lemma": "Mary",
+     "upos": "PROPN"
+    },
+    "2": {
+     "form": "used",
+     "lemma": "use",
+     "upos": "VERB"
+    },
+    "3": {
+     "form": "her",
+     "lemma": "her",
+     "upos": "PRON"
+    },
+    "4": {
+     "form": "workstation",
+     "lemma": "workstation",
+     "upos": "NOUN"
+    },
+    "5": {
+     "form": ".",
+     "lemma": ".",
+     "upos": "PUNCT"
+    }
+   },
+   "ud_graph": {
+    "nodes": {
+     "0": {
+      "id": "0",
+      "form": "_0_"
+     },
+     "1": {
+      "id": "1",
+      "form": "Mary",
+      "lemma": "Mary",
+      "upos": "PROPN",
+      "xpos": "NNP",
+      "Number": "Sing"
+     },
+     "2": {
+      "id": "2",
+      "form": "used",
+      "lemma": "use",
+      "upos": "VERB",
+      "xpos": "VBD",
+      "Mood": "Ind",
+      "Number": "Sing",
+      "Person": "3",
+      "Tense": "Past",
+      "VerbForm": "Fin"
+     },
+     "3": {
+      "id": "3",
+      "form": "her",
+      "lemma": "her",
+      "upos": "PRON",
+      "xpos": "PRP$",
+      "Case": "Gen",
+      "Gender": "Fem",
+      "Number": "Sing",
+      "Person": "3",
+      "Poss": "Yes",
+      "PronType": "Prs"
+     },
+     "4": {
+      "id": "4",
+      "form": "workstation",
+      "lemma": "workstation",
+      "upos": "NOUN",
+      "xpos": "NN",
+      "Number": "Sing"
+     },
+     "5": {
+      "id": "5",
+      "form": ".",
+      "lemma": ".",
+      "upos": "PUNCT",
+      "xpos": "."
+     }
+    },
+    "edges": [
+     {
+      "src": "2",
+      "label": "nsubj",
+      "tar": "1"
+     },
+     {
+      "src": "0",
+      "label": "root",
+      "tar": "2"
+     },
+     {
+      "src": "4",
+      "label": "nmod:poss",
+      "tar": "3"
+     },
+     {
+      "src": "2",
+      "label": "obj",
+      "tar": "4"
+     },
+     {
+      "src": "2",
+      "label": "punct",
+      "tar": "5"
+     }
+    ]
+   },
+   "vars": {
+    "u": {
+     "concept": "use-01",
+     "excluded": false
+    },
+    "p": {
+     "concept": "person",
+     "excluded": false
+    },
+    "n": {
+     "concept": "name",
+     "excluded": true
+    },
+    "w": {
+     "concept": "workstation",
+     "excluded": false
+    }
+   }
+  },
+  {
+   "sent_id": "fracas-114.hypothesis_yes",
+   "sentence": "Mary's workstation was used.",
+   "penman": "(u / use-01\n   :ARG1 (w / workstation\n      :poss (p2 / person\n         :name (n2 / name\n            :op1 \"Mary\")\n         :wiki \"-\")))",
+   "ud_tokens": {
+    "1": {
+     "form": "Mary",
+     "lemma": "Mary",
+     "upos": "PROPN"
+    },
+    "2": {
+     "form": "'s",
+     "lemma": "'s",
+     "upos": "PART"
+    },
+    "3": {
+     "form": "workstation",
+     "lemma": "workstation",
+     "upos": "NOUN"
+    },
+    "4": {
+     "form": "was",
+     "lemma": "be",
+     "upos": "AUX"
+    },
+    "5": {
+     "form": "used",
+     "lemma": "use",
+     "upos": "VERB"
+    },
+    "6": {
+     "form": ".",
+     "lemma": ".",
+     "upos": "PUNCT"
+    }
+   },
+   "ud_graph": {
+    "nodes": {
+     "0": {
+      "id": "0",
+      "form": "_0_"
+     },
+     "1": {
+      "id": "1",
+      "form": "Mary",
+      "lemma": "Mary",
+      "upos": "PROPN",
+      "xpos": "NNP",
+      "Number": "Sing"
+     },
+     "2": {
+      "id": "2",
+      "form": "'s",
+      "lemma": "'s",
+      "upos": "PART",
+      "xpos": "POS"
+     },
+     "3": {
+      "id": "3",
+      "form": "workstation",
+      "lemma": "workstation",
+      "upos": "NOUN",
+      "xpos": "NN",
+      "Number": "Sing"
+     },
+     "4": {
+      "id": "4",
+      "form": "was",
+      "lemma": "be",
+      "upos": "AUX",
+      "xpos": "VBD",
+      "Mood": "Ind",
+      "Number": "Sing",
+      "Person": "3",
+      "Tense": "Past",
+      "VerbForm": "Fin"
+     },
+     "5": {
+      "id": "5",
+      "form": "used",
+      "lemma": "use",
+      "upos": "VERB",
+      "xpos": "VBN",
+      "Tense": "Past",
+      "VerbForm": "Part",
+      "Voice": "Pass"
+     },
+     "6": {
+      "id": "6",
+      "form": ".",
+      "lemma": ".",
+      "upos": "PUNCT",
+      "xpos": "."
+     }
+    },
+    "edges": [
+     {
+      "src": "3",
+      "label": "nmod:poss",
+      "tar": "1"
+     },
+     {
+      "src": "1",
+      "label": "case",
+      "tar": "2"
+     },
+     {
+      "src": "5",
+      "label": "nsubj:pass",
+      "tar": "3"
+     },
+     {
+      "src": "5",
+      "label": "aux:pass",
+      "tar": "4"
+     },
+     {
+      "src": "0",
+      "label": "root",
+      "tar": "5"
+     },
+     {
+      "src": "5",
+      "label": "punct",
+      "tar": "6"
+     }
+    ]
+   },
+   "vars": {
+    "u": {
+     "concept": "use-01",
+     "excluded": false
+    },
+    "w": {
+     "concept": "workstation",
+     "excluded": false
+    },
+    "p2": {
+     "concept": "person",
+     "excluded": false
+    },
+    "n2": {
+     "concept": "name",
+     "excluded": true
+    }
+   }
+  },
+  {
+   "sent_id": "fracas-085.hypothesis_no",
+   "sentence": "Six lawyers signed the contract.",
+   "penman": "(s / sign-01\n   :ARG0 (l / lawyer\n      :quant \"6\")\n   :ARG1 (c / contract))",
+   "ud_tokens": {
+    "1": {
+     "form": "Six",
+     "lemma": "six",
+     "upos": "NUM"
+    },
+    "2": {
+     "form": "lawyers",
+     "lemma": "lawyer",
+     "upos": "NOUN"
+    },
+    "3": {
+     "form": "signed",
+     "lemma": "sign",
+     "upos": "VERB"
+    },
+    "4": {
+     "form": "the",
+     "lemma": "the",
+     "upos": "DET"
+    },
+    "5": {
+     "form": "contract",
+     "lemma": "contract",
+     "upos": "NOUN"
+    },
+    "6": {
+     "form": ".",
+     "lemma": ".",
+     "upos": "PUNCT"
+    }
+   },
+   "ud_graph": {
+    "nodes": {
+     "0": {
+      "id": "0",
+      "form": "_0_"
+     },
+     "1": {
+      "id": "1",
+      "form": "Six",
+      "lemma": "six",
+      "upos": "NUM",
+      "xpos": "CD",
+      "NumForm": "Word",
+      "NumType": "Card"
+     },
+     "2": {
+      "id": "2",
+      "form": "lawyers",
+      "lemma": "lawyer",
+      "upos": "NOUN",
+      "xpos": "NNS",
+      "Number": "Plur"
+     },
+     "3": {
+      "id": "3",
+      "form": "signed",
+      "lemma": "sign",
+      "upos": "VERB",
+      "xpos": "VBD",
+      "Mood": "Ind",
+      "Number": "Plur",
+      "Person": "3",
+      "Tense": "Past",
+      "VerbForm": "Fin"
+     },
+     "4": {
+      "id": "4",
+      "form": "the",
+      "lemma": "the",
+      "upos": "DET",
+      "xpos": "DT",
+      "Definite": "Def",
+      "PronType": "Art"
+     },
+     "5": {
+      "id": "5",
+      "form": "contract",
+      "lemma": "contract",
+      "upos": "NOUN",
+      "xpos": "NN",
+      "Number": "Sing"
+     },
+     "6": {
+      "id": "6",
+      "form": ".",
+      "lemma": ".",
+      "upos": "PUNCT",
+      "xpos": "."
+     }
+    },
+    "edges": [
+     {
+      "src": "2",
+      "label": "nummod",
+      "tar": "1"
+     },
+     {
+      "src": "3",
+      "label": "nsubj",
+      "tar": "2"
+     },
+     {
+      "src": "0",
+      "label": "root",
+      "tar": "3"
+     },
+     {
+      "src": "5",
+      "label": "det",
+      "tar": "4"
+     },
+     {
+      "src": "3",
+      "label": "obj",
+      "tar": "5"
+     },
+     {
+      "src": "3",
+      "label": "punct",
+      "tar": "6"
+     }
+    ]
+   },
+   "vars": {
+    "s": {
+     "concept": "sign-01",
+     "excluded": false
+    },
+    "l": {
+     "concept": "lawyer",
+     "excluded": false
+    },
+    "c": {
+     "concept": "contract",
+     "excluded": false
+    }
+   }
+  },
+  {
+   "sent_id": "fracas-105.hypothesis_no",
+   "sentence": "No accountants attended the meeting.",
+   "penman": "(a / attend-01\n   :ARG0 (a2 / accountant)\n   :ARG1 (m / meet-03)\n   :polarity \"-\")",
+   "ud_tokens": {
+    "1": {
+     "form": "No",
+     "lemma": "no",
+     "upos": "DET"
+    },
+    "2": {
+     "form": "accountants",
+     "lemma": "accountant",
+     "upos": "NOUN"
+    },
+    "3": {
+     "form": "attended",
+     "lemma": "attend",
+     "upos": "VERB"
+    },
+    "4": {
+     "form": "the",
+     "lemma": "the",
+     "upos": "DET"
+    },
+    "5": {
+     "form": "meeting",
+     "lemma": "meeting",
+     "upos": "NOUN"
+    },
+    "6": {
+     "form": ".",
+     "lemma": ".",
+     "upos": "PUNCT"
+    }
+   },
+   "ud_graph": {
+    "nodes": {
+     "0": {
+      "id": "0",
+      "form": "_0_"
+     },
+     "1": {
+      "id": "1",
+      "form": "No",
+      "lemma": "no",
+      "upos": "DET",
+      "xpos": "DT",
+      "PronType": "Neg"
+     },
+     "2": {
+      "id": "2",
+      "form": "accountants",
+      "lemma": "accountant",
+      "upos": "NOUN",
+      "xpos": "NNS",
+      "Number": "Plur"
+     },
+     "3": {
+      "id": "3",
+      "form": "attended",
+      "lemma": "attend",
+      "upos": "VERB",
+      "xpos": "VBD",
+      "Mood": "Ind",
+      "Number": "Plur",
+      "Person": "3",
+      "Tense": "Past",
+      "VerbForm": "Fin"
+     },
+     "4": {
+      "id": "4",
+      "form": "the",
+      "lemma": "the",
+      "upos": "DET",
+      "xpos": "DT",
+      "Definite": "Def",
+      "PronType": "Art"
+     },
+     "5": {
+      "id": "5",
+      "form": "meeting",
+      "lemma": "meeting",
+      "upos": "NOUN",
+      "xpos": "NN",
+      "Number": "Sing"
+     },
+     "6": {
+      "id": "6",
+      "form": ".",
+      "lemma": ".",
+      "upos": "PUNCT",
+      "xpos": "."
+     }
+    },
+    "edges": [
+     {
+      "src": "2",
+      "label": "det",
+      "tar": "1"
+     },
+     {
+      "src": "3",
+      "label": "nsubj",
+      "tar": "2"
+     },
+     {
+      "src": "0",
+      "label": "root",
+      "tar": "3"
+     },
+     {
+      "src": "5",
+      "label": "det",
+      "tar": "4"
+     },
+     {
+      "src": "3",
+      "label": "obj",
+      "tar": "5"
+     },
+     {
+      "src": "3",
+      "label": "punct",
+      "tar": "6"
+     }
+    ]
+   },
+   "vars": {
+    "a": {
+     "concept": "attend-01",
+     "excluded": false
+    },
+    "a2": {
+     "concept": "accountant",
+     "excluded": false
+    },
+    "m": {
+     "concept": "meet-03",
+     "excluded": false
+    }
+   }
+  },
+  {
+   "sent_id": "fracas-109.hypothesis_no",
+   "sentence": "Some accountants attended the meeting.",
+   "penman": "(a / attend-01\n   :ARG0 (a2 / accountant\n      :mod (s / some))\n   :ARG1 (m / meet-03))",
+   "ud_tokens": {
+    "1": {
+     "form": "Some",
+     "lemma": "some",
+     "upos": "DET"
+    },
+    "2": {
+     "form": "accountants",
+     "lemma": "accountant",
+     "upos": "NOUN"
+    },
+    "3": {
+     "form": "attended",
+     "lemma": "attend",
+     "upos": "VERB"
+    },
+    "4": {
+     "form": "the",
+     "lemma": "the",
+     "upos": "DET"
+    },
+    "5": {
+     "form": "meeting",
+     "lemma": "meeting",
+     "upos": "NOUN"
+    },
+    "6": {
+     "form": ".",
+     "lemma": ".",
+     "upos": "PUNCT"
+    }
+   },
+   "ud_graph": {
+    "nodes": {
+     "0": {
+      "id": "0",
+      "form": "_0_"
+     },
+     "1": {
+      "id": "1",
+      "form": "Some",
+      "lemma": "some",
+      "upos": "DET",
+      "xpos": "DT",
+      "PronType": "Ind"
+     },
+     "2": {
+      "id": "2",
+      "form": "accountants",
+      "lemma": "accountant",
+      "upos": "NOUN",
+      "xpos": "NNS",
+      "Number": "Plur"
+     },
+     "3": {
+      "id": "3",
+      "form": "attended",
+      "lemma": "attend",
+      "upos": "VERB",
+      "xpos": "VBD",
+      "Mood": "Ind",
+      "Number": "Plur",
+      "Person": "3",
+      "Tense": "Past",
+      "VerbForm": "Fin"
+     },
+     "4": {
+      "id": "4",
+      "form": "the",
+      "lemma": "the",
+      "upos": "DET",
+      "xpos": "DT",
+      "Definite": "Def",
+      "PronType": "Art"
+     },
+     "5": {
+      "id": "5",
+      "form": "meeting",
+      "lemma": "meeting",
+      "upos": "NOUN",
+      "xpos": "NN",
+      "Number": "Sing"
+     },
+     "6": {
+      "id": "6",
+      "form": ".",
+      "lemma": ".",
+      "upos": "PUNCT",
+      "xpos": "."
+     }
+    },
+    "edges": [
+     {
+      "src": "2",
+      "label": "det",
+      "tar": "1"
+     },
+     {
+      "src": "3",
+      "label": "nsubj",
+      "tar": "2"
+     },
+     {
+      "src": "0",
+      "label": "root",
+      "tar": "3"
+     },
+     {
+      "src": "5",
+      "label": "det",
+      "tar": "4"
+     },
+     {
+      "src": "3",
+      "label": "obj",
+      "tar": "5"
+     },
+     {
+      "src": "3",
+      "label": "punct",
+      "tar": "6"
+     }
+    ]
+   },
+   "vars": {
+    "a": {
+     "concept": "attend-01",
+     "excluded": false
+    },
+    "a2": {
+     "concept": "accountant",
+     "excluded": false
+    },
+    "s": {
+     "concept": "some",
+     "excluded": false
+    },
+    "m": {
+     "concept": "meet-03",
+     "excluded": false
+    }
+   }
+  },
+  {
+   "sent_id": "fracas-202.premise_0",
+   "sentence": "Every mammal is an animal.",
+   "penman": "(a / animal\n   :domain (m / mammal\n      :mod (e / every)))",
+   "ud_tokens": {
+    "1": {
+     "form": "Every",
+     "lemma": "every",
+     "upos": "DET"
+    },
+    "2": {
+     "form": "mammal",
+     "lemma": "mammal",
+     "upos": "NOUN"
+    },
+    "3": {
+     "form": "is",
+     "lemma": "be",
+     "upos": "AUX"
+    },
+    "4": {
+     "form": "an",
+     "lemma": "a",
+     "upos": "DET"
+    },
+    "5": {
+     "form": "animal",
+     "lemma": "animal",
+     "upos": "NOUN"
+    },
+    "6": {
+     "form": ".",
+     "lemma": ".",
+     "upos": "PUNCT"
+    }
+   },
+   "ud_graph": {
+    "nodes": {
+     "0": {
+      "id": "0",
+      "form": "_0_"
+     },
+     "1": {
+      "id": "1",
+      "form": "Every",
+      "lemma": "every",
+      "upos": "DET",
+      "xpos": "DT",
+      "PronType": "Tot"
+     },
+     "2": {
+      "id": "2",
+      "form": "mammal",
+      "lemma": "mammal",
+      "upos": "NOUN",
+      "xpos": "NN",
+      "Number": "Sing"
+     },
+     "3": {
+      "id": "3",
+      "form": "is",
+      "lemma": "be",
+      "upos": "AUX",
+      "xpos": "VBZ",
+      "Mood": "Ind",
+      "Number": "Sing",
+      "Person": "3",
+      "Tense": "Pres",
+      "VerbForm": "Fin"
+     },
+     "4": {
+      "id": "4",
+      "form": "an",
+      "lemma": "a",
+      "upos": "DET",
+      "xpos": "DT",
+      "Definite": "Ind",
+      "PronType": "Art"
+     },
+     "5": {
+      "id": "5",
+      "form": "animal",
+      "lemma": "animal",
+      "upos": "NOUN",
+      "xpos": "NN",
+      "Number": "Sing"
+     },
+     "6": {
+      "id": "6",
+      "form": ".",
+      "lemma": ".",
+      "upos": "PUNCT",
+      "xpos": "."
+     }
+    },
+    "edges": [
+     {
+      "src": "2",
+      "label": "det",
+      "tar": "1"
+     },
+     {
+      "src": "5",
+      "label": "nsubj",
+      "tar": "2"
+     },
+     {
+      "src": "5",
+      "label": "cop",
+      "tar": "3"
+     },
+     {
+      "src": "5",
+      "label": "det",
+      "tar": "4"
+     },
+     {
+      "src": "0",
+      "label": "root",
+      "tar": "5"
+     },
+     {
+      "src": "5",
+      "label": "punct",
+      "tar": "6"
+     }
+    ]
+   },
+   "vars": {
+    "a": {
+     "concept": "animal",
+     "excluded": false
+    },
+    "m": {
+     "concept": "mammal",
+     "excluded": false
+    },
+    "e": {
+     "concept": "every",
+     "excluded": false
+    }
+   }
+  },
+  {
+   "sent_id": "fracas-007.premise_0",
+   "sentence": "Some great tenors are Swedish.",
+   "penman": "(c / country\n   :domain (t / tenor\n      :mod (g / great)\n      :mod (s / some))\n   :name (n / name\n      :op1 \"Sweden\")\n   :wiki \"Sweden\")",
+   "ud_tokens": {
+    "1": {
+     "form": "Some",
+     "lemma": "some",
+     "upos": "DET"
+    },
+    "2": {
+     "form": "great",
+     "lemma": "great",
+     "upos": "ADJ"
+    },
+    "3": {
+     "form": "tenors",
+     "lemma": "tenor",
+     "upos": "NOUN"
+    },
+    "4": {
+     "form": "are",
+     "lemma": "be",
+     "upos": "AUX"
+    },
+    "5": {
+     "form": "Swedish",
+     "lemma": "Swedish",
+     "upos": "ADJ"
+    },
+    "6": {
+     "form": ".",
+     "lemma": ".",
+     "upos": "PUNCT"
+    }
+   },
+   "ud_graph": {
+    "nodes": {
+     "0": {
+      "id": "0",
+      "form": "_0_"
+     },
+     "1": {
+      "id": "1",
+      "form": "Some",
+      "lemma": "some",
+      "upos": "DET",
+      "xpos": "DT",
+      "PronType": "Ind"
+     },
+     "2": {
+      "id": "2",
+      "form": "great",
+      "lemma": "great",
+      "upos": "ADJ",
+      "xpos": "JJ",
+      "Degree": "Pos"
+     },
+     "3": {
+      "id": "3",
+      "form": "tenors",
+      "lemma": "tenor",
+      "upos": "NOUN",
+      "xpos": "NNS",
+      "Number": "Plur"
+     },
+     "4": {
+      "id": "4",
+      "form": "are",
+      "lemma": "be",
+      "upos": "AUX",
+      "xpos": "VBP",
+      "Mood": "Ind",
+      "Number": "Plur",
+      "Person": "3",
+      "Tense": "Pres",
+      "VerbForm": "Fin"
+     },
+     "5": {
+      "id": "5",
+      "form": "Swedish",
+      "lemma": "Swedish",
+      "upos": "ADJ",
+      "xpos": "JJ",
+      "Degree": "Pos"
+     },
+     "6": {
+      "id": "6",
+      "form": ".",
+      "lemma": ".",
+      "upos": "PUNCT",
+      "xpos": "."
+     }
+    },
+    "edges": [
+     {
+      "src": "3",
+      "label": "det",
+      "tar": "1"
+     },
+     {
+      "src": "3",
+      "label": "amod",
+      "tar": "2"
+     },
+     {
+      "src": "5",
+      "label": "nsubj",
+      "tar": "3"
+     },
+     {
+      "src": "5",
+      "label": "cop",
+      "tar": "4"
+     },
+     {
+      "src": "0",
+      "label": "root",
+      "tar": "5"
+     },
+     {
+      "src": "5",
+      "label": "punct",
+      "tar": "6"
+     }
+    ]
+   },
+   "vars": {
+    "c": {
+     "concept": "country",
+     "excluded": false
+    },
+    "t": {
+     "concept": "tenor",
+     "excluded": false
+    },
+    "g": {
+     "concept": "great",
+     "excluded": false
+    },
+    "s": {
+     "concept": "some",
+     "excluded": false
+    },
+    "n": {
+     "concept": "name",
+     "excluded": true
+    }
+   }
+  },
+  {
+   "sent_id": "fracas-006.premise_0",
+   "sentence": "No really great tenors are modest.",
+   "penman": "(m / modest\n   :domain (t / tenor\n      :mod (g / great\n         :degree (r / really)))\n   :polarity \"-\")",
+   "ud_tokens": {
+    "1": {
+     "form": "No",
+     "lemma": "no",
+     "upos": "DET"
+    },
+    "2": {
+     "form": "really",
+     "lemma": "really",
+     "upos": "ADV"
+    },
+    "3": {
+     "form": "great",
+     "lemma": "great",
+     "upos": "ADJ"
+    },
+    "4": {
+     "form": "tenors",
+     "lemma": "tenor",
+     "upos": "NOUN"
+    },
+    "5": {
+     "form": "are",
+     "lemma": "be",
+     "upos": "AUX"
+    },
+    "6": {
+     "form": "modest",
+     "lemma": "modest",
+     "upos": "ADJ"
+    },
+    "7": {
+     "form": ".",
+     "lemma": ".",
+     "upos": "PUNCT"
+    }
+   },
+   "ud_graph": {
+    "nodes": {
+     "0": {
+      "id": "0",
+      "form": "_0_"
+     },
+     "1": {
+      "id": "1",
+      "form": "No",
+      "lemma": "no",
+      "upos": "DET",
+      "xpos": "DT",
+      "PronType": "Neg"
+     },
+     "2": {
+      "id": "2",
+      "form": "really",
+      "lemma": "really",
+      "upos": "ADV",
+      "xpos": "RB"
+     },
+     "3": {
+      "id": "3",
+      "form": "great",
+      "lemma": "great",
+      "upos": "ADJ",
+      "xpos": "JJ",
+      "Degree": "Pos"
+     },
+     "4": {
+      "id": "4",
+      "form": "tenors",
+      "lemma": "tenor",
+      "upos": "NOUN",
+      "xpos": "NNS",
+      "Number": "Plur"
+     },
+     "5": {
+      "id": "5",
+      "form": "are",
+      "lemma": "be",
+      "upos": "AUX",
+      "xpos": "VBP",
+      "Mood": "Ind",
+      "Number": "Plur",
+      "Person": "3",
+      "Tense": "Pres",
+      "VerbForm": "Fin"
+     },
+     "6": {
+      "id": "6",
+      "form": "modest",
+      "lemma": "modest",
+      "upos": "ADJ",
+      "xpos": "JJ",
+      "Degree": "Pos"
+     },
+     "7": {
+      "id": "7",
+      "form": ".",
+      "lemma": ".",
+      "upos": "PUNCT",
+      "xpos": "."
+     }
+    },
+    "edges": [
+     {
+      "src": "4",
+      "label": "det",
+      "tar": "1"
+     },
+     {
+      "src": "3",
+      "label": "advmod",
+      "tar": "2"
+     },
+     {
+      "src": "4",
+      "label": "amod",
+      "tar": "3"
+     },
+     {
+      "src": "6",
+      "label": "nsubj",
+      "tar": "4"
+     },
+     {
+      "src": "6",
+      "label": "cop",
+      "tar": "5"
+     },
+     {
+      "src": "0",
+      "label": "root",
+      "tar": "6"
+     },
+     {
+      "src": "6",
+      "label": "punct",
+      "tar": "7"
+     }
+    ]
+   },
+   "vars": {
+    "m": {
+     "concept": "modest",
+     "excluded": false
+    },
+    "t": {
+     "concept": "tenor",
+     "excluded": false
+    },
+    "g": {
+     "concept": "great",
+     "excluded": false
+    },
+    "r": {
+     "concept": "really",
+     "excluded": false
+    }
+   }
+  }
+ ],
+ "anchors": {
+  "fracas-006.premise_0": {
+   "m": "6",
+   "t": "4",
+   "g": "3",
+   "r": "2"
+  },
+  "fracas-007.premise_0": {
+   "t": "3",
+   "g": "2",
+   "s": "1",
+   "c": "5"
+  },
+  "fracas-081.hypothesis_yes": {
+   "p": "1",
+   "s": "2",
+   "c": "4"
+  },
+  "fracas-085.hypothesis_no": {
+   "s": "3",
+   "l": "2",
+   "c": "5"
+  },
+  "fracas-105.hypothesis_no": {
+   "a": "3",
+   "a2": "2",
+   "m": "5"
+  },
+  "fracas-109.hypothesis_no": {
+   "a": "3",
+   "a2": "2",
+   "s": "1",
+   "m": "5"
+  },
+  "fracas-114.premise_0": {
+   "p": "1",
+   "u": "2",
+   "w": "4"
+  },
+  "fracas-114.hypothesis_yes": {
+   "p2": "1",
+   "u": "5",
+   "w": "3"
+  },
+  "fracas-197.premise_0": {
+   "p": "1",
+   "h": "2",
+   "g": "4",
+   "d": "5"
+  },
+  "fracas-202.premise_0": {
+   "e": "1",
+   "m": "2",
+   "a": "5"
+  }
+ }
+}
