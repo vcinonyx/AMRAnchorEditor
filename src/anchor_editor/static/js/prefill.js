@@ -16,6 +16,18 @@ export function init(acceptFn, rerenderFn) {
   _rerender = rerenderFn;
   el('prefill-btn').addEventListener('click', suggest);
   el('prefill-accept-all').addEventListener('click', acceptAll);
+  setSources((window.__EDITOR__ && window.__EDITOR__.prefillSources) || null);
+}
+
+/** Fill the source dropdown. The server is the authority on what exists. */
+export function setSources(list) {
+  const sel = el('prefill-source');
+  sel.innerHTML = '';
+  for (const name of (list && list.length ? list : ['levenshtein'])) {
+    const opt = document.createElement('option');
+    opt.value = name; opt.textContent = name;
+    sel.appendChild(opt);
+  }
 }
 
 let proposals = {};   // {var: {token_id, form, conflict}} for the current sentence

@@ -1,37 +1,28 @@
-// api.js — fetch wrappers for every server endpoint. One error path.
+// api.js — the one place the editor asks for anything, and the seam between
+// the tool's two modes.
+//
+// Every other module calls these five functions and never learns which backend
+// answered. That is what lets `main.js`, `graph.js`, `overlay.js` and
+// `prefill.js` be the same code whether the corpus lives in a folder on this
+// machine or in the visitor's browser:
+//
+//   file mode   the server owns the corpus folder and writes the anchor files
+//   local mode  IndexedDB owns the corpus; only graph drawing and pre-filling
+//               are asked of a stateless server
+//
+// The page picks the mode with a data attribute on <html>; file mode is the
+// default, so the original CLI page keeps working untouched.
 
-async function json(res) {
-  if (!res.ok) {
-    let msg = res.statusText;
-    try { msg = (await res.json()).error || msg; } catch (e) { /* keep statusText */ }
-    throw new Error(msg);
-  }
-  return res.json();
-}
+import * as file from './api/file.js';
+import * as local from './api/local.js';
 
-export function getSentence(sid) {
-  return fetch('/sentence/' + encodeURIComponent(sid)).then(json);
-}
+const mode = document.documentElement.dataset.mode === 'local' ? 'local' : 'file';
+const backend = mode === 'local' ? local : file;
 
-export function getGraphs(sid) {
-  return fetch('/graphs/' + encodeURIComponent(sid)).then(json);
-}
+export const MODE = mode;
 
-export function save(patch) {
-  return fetch('/save', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(patch),
-  }).then(json);
-}
-
-export function prefill(sid, source, all = false) {
-  const q = new URLSearchParams({ source });
-  if (all) q.set('all', '1');
-  return fetch('/prefill/' + encodeURIComponent(sid) + '?' + q, { method: 'POST' })
-    .then(json);
-}
-
-export function getStatus() {
-  return fetch('/status').then(json);
-}
+export const getSentence = sid => backend.getSentence(sid);
+export const getGraphs = sid => backend.getGraphs(sid);
+export const save = patch => backend.save(patch);
+export const prefill = (sid, source, all = false) => backend.prefill(sid, source, all);
+export const getStatus = () => backend.getStatus();

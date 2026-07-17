@@ -24,6 +24,18 @@ function connectAnchor(v, uid) {
   info.anchor_form = tok ? tok.form : null;
   state.dirty[state.curSentId] = state.dirty[state.curSentId] || {};
   state.dirty[state.curSentId][v] = info.anchor;
+  autosave();
+}
+
+// In file mode the server holds the corpus, so an unsaved tab loses only what
+// was not sent. In local mode nothing else holds it: an edit that is not
+// written to IndexedDB is simply gone. So local mode writes every edit, and
+// the Save button becomes a formality.
+let autosaveTimer = null;
+function autosave() {
+  if (api.MODE !== 'local') return;
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(() => saveAll({ quiet: true }), 250);
 }
 
 // Click an AMR node: link it to the sticky pending token (which stays
@@ -156,27 +168,33 @@ async function loadSentence(sid) {
 
 // ── save ────────────────────────────────────────────────────────────────
 
-async function saveAll() {
+async function saveAll({ quiet = false } = {}) {
   const btn = el('save-btn');
   const st = el('save-status');
-  btn.disabled = true;
-  st.textContent = 'Saving…';
+  if (!quiet) btn.disabled = true;
 
   if (Object.keys(state.dirty).length === 0) {
-    st.textContent = 'No changes.';
-    btn.disabled = false;
-    setTimeout(() => { st.textContent = ''; }, 1500);
+    if (!quiet) {
+      st.textContent = 'No changes.';
+      btn.disabled = false;
+      setTimeout(() => { st.textContent = ''; }, 1500);
+    }
     return;
   }
+  if (!quiet) st.textContent = 'Saving…';
+  const patch = state.dirty;
+  state.dirty = {};                    // claim the patch before the await
   try {
-    const data = await api.save(state.dirty);
+    const data = await api.save(patch);
     st.textContent = data.ok ? 'Saved ✓' : 'Error!';
-    if (data.ok) state.dirty = {};
+    if (!data.ok) Object.assign(state.dirty, patch);
   } catch (e) {
-    st.textContent = 'Error!';
+    // Put the edits back so the next save retries them rather than losing them.
+    Object.assign(state.dirty, patch);
+    st.textContent = e.message || 'Error!';
   }
-  btn.disabled = false;
-  setTimeout(() => { st.textContent = ''; }, 2000);
+  if (!quiet) btn.disabled = false;
+  setTimeout(() => { st.textContent = ''; }, quiet ? 1200 : 2000);
 }
 
 async function copyDict() {
@@ -197,17 +215,34 @@ async function copyDict() {
 
 // ── init ────────────────────────────────────────────────────────────────
 
-(function init() {
+// Load a corpus into the editor. File mode calls this once with the ids the
+// page was rendered with; local mode calls it whenever the library opens a
+// corpus, so it must be safe to call more than once.
+export async function openCorpus({ corpusId = null, sentIds = [], name = '' } = {}) {
+  state.corpusId = corpusId;
+  state.corpusName = name || state.corpusName;
+  state.sentIds = sentIds;
+  state.dirty = {};
+  state.graphsCache = {};
+
+  const sel = el('sent-select');
+  sel.innerHTML = '';
+  sentIds.forEach(id => {
+    const opt = document.createElement('option');
+    opt.value = id; opt.textContent = id;
+    sel.appendChild(opt);
+  });
+  const label = el('dataset-label');
+  if (label && state.corpusName) label.textContent = state.corpusName;
+  if (sentIds.length) await loadSentence(sentIds[0]);
+}
+
+function installHandlers() {
   overlay.setPickVar(pickVar);
   graph.setPickHandlers(pickVar, pickToken);
   prefill.init(connectAnchor, refresh);
 
   const sel = el('sent-select');
-  state.sentIds.forEach(id => {
-    const opt = document.createElement('option');
-    opt.value = id; opt.textContent = id;
-    sel.appendChild(opt);
-  });
   sel.addEventListener('change', () => loadSentence(sel.value));
   el('btn-prev').addEventListener('click', () => navigate(-1));
   el('btn-next').addEventListener('click', () => navigate(+1));
@@ -244,6 +279,12 @@ async function copyDict() {
       refresh();
     }
   });
+}
 
-  if (state.sentIds.length) loadSentence(state.sentIds[0]);
-})();
+installHandlers();
+
+// File mode arrives with its corpus already chosen and rendered into the page.
+// Local mode waits: the library decides which corpus to open.
+if (api.MODE === 'file') {
+  openCorpus({ sentIds: state.sentIds, name: state.corpusName });
+}

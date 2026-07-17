@@ -1,0 +1,15 @@
+{
+  "name": "anchor-editor-tests",
+  "private": true,
+  "type": "module",
+  "description": "Headless tests for the browser store. `npm test` from this directory.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.0.0"
+  },
+  "dependencies": {
+    "jsdom": "^29.1.1"
+  }
+}

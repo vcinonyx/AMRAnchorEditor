@@ -4,6 +4,10 @@
 // globals, so "what is selected right now" has exactly one answer.
 
 export const state = {
+  // In file mode the page arrives knowing its corpus; in local mode the
+  // library sets these once the visitor picks one.
+  corpusId: null,
+  corpusName: (window.__EDITOR__ && window.__EDITOR__.dataset) || '',
   sentIds: (window.__EDITOR__ && window.__EDITOR__.sentIds) || [],
   curIdx: 0,
   curSentId: null,

@@ -10,3 +10,5 @@ dist/
 
 # session outputs — regenerable, and annotator-specific
 *.fixed.*.json
+node_modules/
+package-lock.json
