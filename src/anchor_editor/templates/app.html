@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="local">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Anchor Editor</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='editor.css') }}"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='web.css') }}"/>
+</head>
+<body class="web">
+
+<!-- ── library ─────────────────────────────────────────────────────────── -->
+<section id="view-library" class="view">
+  <header class="page-hdr">
+    <h1>Anchor Editor</h1>
+    <p class="lede">
+      Link the nodes of an AMR graph to the words they came from. Your corpora
+      and your anchors stay in this browser — nothing is uploaded except the
+      one sentence being drawn.
+    </p>
+  </header>
+
+  <div class="panel">
+    <div class="panel-hdr">
+      <h2>Your corpora</h2>
+      <button class="primary" id="new-corpus-btn">+ New corpus</button>
+    </div>
+    <div id="corpus-list" class="cards">
+      <p class="empty">Loading…</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-hdr"><h2>Try it</h2></div>
+    <div id="demo-list" class="cards"></div>
+  </div>
+
+  <footer class="storage-note">
+    <span id="storage-line"></span>
+    <span class="warn" id="storage-warn" hidden></span>
+  </footer>
+</section>
+
+<!-- ── new corpus ──────────────────────────────────────────────────────── -->
+<section id="view-new" class="view" hidden>
+  <header class="page-hdr">
+    <button class="nav-btn" data-goto="#library">← Library</button>
+    <h1>New corpus</h1>
+  </header>
+
+  <ol class="wizard">
+    <li>
+      <h3>1. AMR corpus</h3>
+      <p class="hint">Penman blocks separated by blank lines, each with
+        <code># ::id</code> and <code># ::snt</code>.</p>
+      <input type="file" id="file-amr" accept=".txt,.amr"/>
+      <p class="file-report" id="report-amr"></p>
+    </li>
+    <li>
+      <h3>2. UD parse (CoNLL-U)</h3>
+      <p class="hint">Its <code># sent_id</code> values must match the AMR ids.
+        No parser runs here — if you do not have one,
+        <code>anchor-editor &lt;folder&gt;</code> on your own machine will
+        generate it.</p>
+      <input type="file" id="file-conllu" accept=".conllu,.txt"/>
+      <p class="file-report" id="report-conllu"></p>
+    </li>
+    <li>
+      <h3>3. Existing anchors <span class="optional">optional</span></h3>
+      <p class="hint">An aligner's output or a colleague's file, to correct.
+        It is kept as a read-only baseline; your edits are recorded separately.</p>
+      <input type="file" id="file-anchors" accept=".json"/>
+      <p class="file-report" id="report-anchors"></p>
+    </li>
+  </ol>
+
+  <div class="wizard-foot">
+    <label>Name <input type="text" id="corpus-name" placeholder="my corpus"/></label>
+    <button class="primary" id="create-btn" disabled>Create corpus</button>
+    <span id="create-status"></span>
+  </div>
+  <div id="diagnostics" class="diagnostics" hidden></div>
+</section>
+
+<!-- ── editor ──────────────────────────────────────────────────────────── -->
+<section id="view-editor" class="view" hidden>
+  <div id="topbar">
+    <button class="nav-btn" data-goto="#library" title="Back to the library">←</button>
+    <span id="dataset-label" title="corpus"></span>
+    <button class="nav-btn" id="btn-prev">&#8592;</button>
+    <select id="sent-select"></select>
+    <button class="nav-btn" id="btn-next">&#8594;</button>
+    <span id="sent-counter" title="position in corpus">0 / 0</span>
+    <span id="progress-chip" title="anchored / anchorable variables"></span>
+    <label class="chk-label">
+      <input type="checkbox" id="allow91"> allow -91
+    </label>
+    <label class="chk-label"
+           title="Unlock all excluded concepts (amr-unknown, name, and/or, literals, polarity, -91)">
+      <input type="checkbox" id="editExcluded"> edit excluded
+    </label>
+    <details id="dl-menu">
+      <summary class="nav-btn">Export</summary>
+      <div id="dl-items">
+        <a href="#" data-export="merged">anchors (all)</a>
+        <a href="#" data-export="changes">only my changes</a>
+        <a href="#" data-export="corpus">whole corpus</a>
+      </div>
+    </details>
+    <span id="save-status"></span>
+    <button id="copy-btn" class="nav-btn">Copy Dict</button>
+    <button id="save-btn" title="Edits are saved to this browser automatically">Saved</button>
+  </div>
+
+  {% include "_editor.html" %}
+</section>
+
+<script type="module" src="{{ url_for('static', filename='js/web.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+{# The editing surface, identical in both modes.
+
+   Only the topbar differs between the local CLI page and the web page (one
+   saves files, the other autosaves to the browser), so only the topbar is
+   written twice. Everything below — the sentence band, the graph, the token
+   strip, the link overlay — is this one partial, which is what keeps the
+   click-to-connect interaction from drifting into two versions. #}
+<div id="main">
+  <div id="work-area">
+
+    <!-- sentence + penman + prefill -->
+    <div id="info-band">
+      <div id="sentence"></div>
+
+      <div id="prefill-bar">
+        <span id="prefill-hdr">Pre-fill</span>
+        <select id="prefill-source"></select>
+        <button class="nav-btn" id="prefill-btn">Suggest</button>
+        <label class="chk-label"
+               title="Also propose for already-anchored variables where the source disagrees">
+          <input type="checkbox" id="prefill-all"> review conflicts
+        </label>
+        <button class="nav-btn" id="prefill-accept-all" hidden>Accept all</button>
+        <span id="prefill-info"></span>
+        <div id="prefill-proposals"></div>
+      </div>
+
+      <details id="penman-details" open>
+        <summary>Penman</summary>
+        <pre id="penman-code"></pre>
+      </details>
+    </div>
+
+    <!-- AMR graph -->
+    <div id="graph-area">
+      <div id="amr-panel">
+        <div class="graph-panel-hdr">AMR Graph — click a node, then a token (either order) to link
+          <span id="amr-zoom" title="Zoom (or Ctrl/⌘ + scroll over the graph)">
+            <button type="button" id="amr-zoom-out">−</button>
+            <button type="button" id="amr-zoom-lvl">85%</button>
+            <button type="button" id="amr-zoom-in">+</button>
+          </span>
+        </div>
+        <div class="graph-content" id="amr-content">
+          <div class="graph-loading">Loading…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UD token strip -->
+    <div id="token-band">
+      <div id="token-hdr">UD Tokens — click a token then AMR node(s) to link (one token → many nodes)
+        <label id="link-toggle" title="Show/hide anchor link lines">
+          <input type="checkbox" id="showLinks" checked> show links
+        </label>
+        <label id="label-toggle" title="Show a label on every anchor edge">
+          <input type="checkbox" id="showLabels"> labels
+        </label>
+      </div>
+      <div id="tokens"></div>
+    </div>
+
+    <!-- UD dependency tree (reference) -->
+    <details id="ud-details">
+      <summary>UD Dependency Tree — click node to assign anchor</summary>
+      <div id="ud-content">
+        <div class="graph-loading">Loading…</div>
+      </div>
+    </details>
+
+    <!-- overlay: curved lines from UD token boxes to AMR graph nodes -->
+    <svg id="link-layer" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+</div>
