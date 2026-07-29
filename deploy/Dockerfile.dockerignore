@@ -1,0 +1,12 @@
+# Everything the image does not need: the local-mode tests, the JS test
+# node_modules, and any session output that happens to be lying about.
+.git
+tests/
+tools/
+docs/
+deploy/Dockerfile*
+**/__pycache__
+**/*.pyc
+**/node_modules
+**/*.fixed.*.json
+.pytest_cache

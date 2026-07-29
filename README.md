@@ -29,6 +29,21 @@ dependency parser gives you on its own.
 
 ---
 
+## Two modes
+
+The same editor, over two different ideas of where a corpus lives.
+
+|  | **local** `anchor-editor DATA_DIR` | **web** `anchor-editor-web` |
+|---|---|---|
+| The corpus is | a folder on your machine | uploaded, and kept in your browser |
+| Anchors are saved to | versioned `*.fixed.*.json` files | IndexedDB, automatically, then exported |
+| A missing UD parse is | generated with Stanza | your job — upload a CoNLL-U |
+| The server holds | the corpus, in memory | **nothing at all** |
+| Suits | your own annotation work | a public deployment, or a colleague trying it |
+
+Both run the same pure core, so the exclusion convention, the matcher and the
+graphs are identical; only where the data lives differs.
+
 ## Install
 
 ```bash
@@ -61,6 +76,36 @@ touched. Open the URL and start clicking.
 
 The smallest possible input is a single `*.amr.txt` file in a folder — everything
 else in that listing is generated on the first run.
+
+## Web mode
+
+```bash
+anchor-editor-web                       # http://127.0.0.1:5006
+```
+
+A landing page with a library, an upload wizard and the same editor. Nothing a
+visitor does touches the server's disk: the uploaded corpus is converted once,
+handed back, and held in the browser's IndexedDB. After that only a single
+sentence is ever sent anywhere — to be drawn, or to be pre-filled.
+
+```
+   upload  ──►  POST /api/corpus  ──►  records + diagnostics  ──►  IndexedDB
+                (once)                                              │
+                                                                    ▼
+   edit    ◄──  the editor, reading and writing the browser store
+                       │
+                       └──►  POST /api/graphs   one sentence, drawn
+                             POST /api/prefill  one sentence, matched
+```
+
+What that buys, for a deployment anyone can reach: no sessions to isolate, no
+per-user quotas, no abandoned data to expire, and nothing to leak. It costs the
+things a server would have given you — your work lives in one browser profile,
+so **export is the only way to keep it**, and a corpus without a CoNLL-U cannot
+be opened at all (run the local mode to generate one, then upload both).
+
+The deployed image contains only this half: `deploy/Dockerfile` installs no
+Stanza and reaches no filesystem code. `tests/test_stateless.py` asserts both.
 
 ## What you do in it
 
@@ -163,33 +208,75 @@ anchor-editor DATA_DIR [options]
 
 ## Layout
 
+Shared core — used by both modes, no I/O:
+
+| Module | Responsibility |
+|---|---|
+| `amr_io.py` | AMR and CoNLL-U readers, graph conversion, the exclusion convention |
+| `levenshtein.py` | the built-in string matcher |
+| `core.py` | what the editor knows about one sentence: view, counts, proposals |
+| `render.py` | Graphviz SVGs, made clickable by node-name injection |
+| `aligners.py` | the `Prefiller` protocol |
+
+Local mode — the filesystem half, absent from the deployment:
+
 | Module | Responsibility |
 |---|---|
 | `config.py` | discovery and validation; `EditorConfig`; refuses ambiguity |
 | `generate.py` | `prepare_data_dir`: Stanza CoNLL-U, meta, starting template |
-| `corpus.py` | `CorpusStore`: everything in memory, merge-patch, status, consistency checks |
-| `amr_io.py` | AMR and CoNLL-U readers, graph conversion, the exclusion convention |
-| `levenshtein.py` | the built-in string matcher |
-| `aligners.py` | `Prefiller` protocol and the proposal filter |
-| `render.py` | Graphviz SVGs, made clickable by node-name injection |
+| `corpus.py` | `CorpusStore`: everything in memory, merge-patch, status, checks |
 | `saving.py` | `SaveManager`: versioned atomic writes |
 | `server.py` | `create_app(config)` Flask factory; thin routes |
 | `cli.py` | argument parsing, startup banner |
-| `static/js/*` | ES modules: `state`, `api`, `graph`, `overlay`, `prefill`, `main` |
+
+Web mode — stateless:
+
+| Module | Responsibility |
+|---|---|
+| `ingest.py` | uploads → per-sentence records; the diagnostics for mismatched files |
+| `web/app.py` | `create_web_app(limits)`; three compute endpoints; CSP; no disk |
+| `web/limits.py` | upload, sentence, graph-size, timeout and rate caps |
+| `web/demo/` | prebuilt example corpora, shipped as package data |
+
+Frontend — one editor, two data sources:
+
+| Module | Responsibility |
+|---|---|
+| `static/js/{state,graph,overlay,prefill,main}.js` | the editor; identical in both modes |
+| `static/js/api.js` | the seam: picks a backend from `<html data-mode>` |
+| `static/js/api/{file,local}.js` | fetch-the-server, or read-the-browser |
+| `static/js/db.js` | IndexedDB: corpora, sentences, anchor sets, graph cache |
+| `static/js/views/{library,wizard}.js`, `web.js` | library, upload flow, routing |
 
 ## Docs
 
-- [INSTALL.md](INSTALL.md) — installation, Graphviz, Stanza, troubleshooting
+- [INSTALL.md](INSTALL.md) — installation, Graphviz, Stanza, deployment, troubleshooting
 - [docs/workflow.md](docs/workflow.md) — use cases and the annotation workflow
 - [docs/data-formats.md](docs/data-formats.md) — folder contract and every file format
-- [docs/api.md](docs/api.md) — HTTP endpoints
+- [docs/api.md](docs/api.md) — HTTP endpoints, both modes
+- [docs/web.md](docs/web.md) — how the browser-storage mode works, and its limits
 
 ## Tests
 
 ```bash
-pytest
+pytest                                  # 41 tests, no Stanza needed
+
+cd tests/js && npm install              # once
+node --test --test-force-exit           # the browser store, headless
 ```
 
-Eleven end-to-end tests over a two-sentence fixture, covering generation,
-`--out-dir` isolation, refusal on ambiguity, the merge-patch save semantics, and
-the clickability of both rendered graphs. Stanza is not needed to run them.
+Python covers the local mode end to end over a two-sentence fixture (generation,
+`--out-dir` isolation, refusal on ambiguity, merge-patch saves, clickable
+graphs), the ingest hazards real corpora actually arrive with (`::sent_id`
+headers, a CoNLL-U covering ten times the sentences, span-valued anchor dicts),
+the web API including everything it refuses, and — the load-bearing one —
+`test_stateless.py`, which asserts the deployed app can neither import the
+filesystem modules nor write a byte.
+
+JavaScript covers the browser store (`db.test.mjs`) and, with a server running,
+the whole client flow against it in jsdom (`flow.test.mjs`): open the demo, move
+an anchor, reload, and see it survive.
+
+```bash
+anchor-editor-web --port 5077 &         # flow.test.mjs skips itself without this
+```

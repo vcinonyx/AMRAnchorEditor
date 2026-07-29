@@ -1,5 +1,18 @@
 # HTTP API
 
+Two modes, two APIs, and the difference between them is the whole design:
+
+- **[Local mode](#local-mode)** (`anchor-editor DATA_DIR`) — the server holds
+  the corpus and writes the files, so most endpoints are about *a sentence in
+  the corpus it has open*.
+- **[Web mode](#web-mode)** (`anchor-editor-web`) — the server holds nothing,
+  so every endpoint is a pure function: whatever it needs arrives in the
+  request. See [web.md](web.md).
+
+---
+
+## Local mode
+
 The browser UI is one client of these endpoints; scripts are another. Everything
 is JSON except `/` and `/download/*`. All state lives in the server process, so
 `/export` and `/status` always reflect unsaved work already sent by `/save`.
@@ -140,3 +153,78 @@ for sid in todo:                      # accept every proposal, unattended
 That is `--prefill levenshtein` after the fact, and the same caveat applies:
 what it writes is a machine's guess, sitting in a file whose whole purpose is to
 record a human's decision. Review it.
+
+---
+
+## Web mode
+
+Stateless. No cookies, no session, nothing written; any worker can answer any
+request. Everything is JSON except `/`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/` | the page (library, wizard, editor) |
+| `GET` | `/api/config` | limits, prefill sources, installed demo corpora |
+| `POST` | `/api/corpus` | convert an uploaded AMR + CoNLL-U pair |
+| `POST` | `/api/graphs` | draw one sentence |
+| `POST` | `/api/prefill` | propose anchors for one sentence |
+| `GET` | `/api/demo/<key>` | a prebuilt example corpus |
+| `GET` | `/healthz` | liveness |
+
+### `POST /api/corpus`
+
+`multipart/form-data` with `amr` and `conllu` (files or plain form fields), and
+optionally `anchors` — an existing dict to correct.
+
+```json
+{
+  "sentences": [{"sent_id": "s1", "sentence": "The dog runs.",
+                 "penman": "(r / run-01 …)",
+                 "ud_tokens": {"2": {"form": "dog", "lemma": "dog", "upos": "NOUN"}},
+                 "ud_graph": {"nodes": {…}, "edges": [{"src": "3", "label": "nsubj", "tar": "2"}]},
+                 "vars": {"d": {"concept": "dog", "excluded": false}}}],
+  "diagnostics": ["the CoNLL-U covers 761 sentences the AMR file does not; they are ignored"],
+  "counts": {"sentences": 111, "amr_blocks": 111, "ud_sentences": 872,
+             "variables": 709, "anchorable": 541},
+  "anchors": {"s1": {"d": "2"}}
+}
+```
+
+Each record carries its own `ud_graph`, because the browser will need it later
+to ask for a drawing or a pre-fill and there is no server-side corpus to consult.
+
+`400` with an explanation for anything unusable — no AMR blocks, no CoNLL-U
+sentences, ids that do not intersect (the message shows what each side looks
+like), or a corpus over the sentence cap. `413` for an upload over the size cap.
+Survivable problems come back in `diagnostics` instead: sentences with no parse,
+span-valued anchors reduced to their head token, anchor ids from another corpus.
+
+### `POST /api/graphs`
+
+```json
+{"penman": "(r / run-01 …)", "ud_graph": {"nodes": {…}, "edges": […]}}
+```
+
+Returns `{"amr_svg": …, "ud_svg": …}` with an `ETag` of the input hash; send it
+back as `If-None-Match` for a `304`. Rendering is a pure function of the body,
+so the server's cache is shared across visitors safely. A graph over the node
+cap, or one that times out, comes back as a `<p class="graph-err">` placeholder
+rather than an error status — a sentence stays anchorable from the token strip
+even when it cannot be drawn.
+
+### `POST /api/prefill`
+
+```json
+{"penman": "…", "ud_graph": {…}, "ud_tokens": {…},
+ "anchors": {"d": "2"}, "source": "levenshtein", "all": 0}
+```
+
+Same response as local mode: `{source, proposals}`, filtered to unanchored
+non-excluded variables, or with `all: 1` also the conflicts. The caller sends
+the anchors currently in force, since the server does not know them.
+
+### `GET /api/demo/<key>`
+
+A corpus bundle: `{format, version, name, description, sentences, anchors}` —
+the same shape "Export → whole corpus" produces, so a backup can be reopened by
+the same code path that opens an example.

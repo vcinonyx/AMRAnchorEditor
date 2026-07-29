@@ -56,7 +56,7 @@ The suite runs on a two-sentence fixture with a checked-in CoNLL-U, so it needs
 neither Stanza nor a model download. It does need Graphviz, since two of the
 tests assert the rendered SVGs are clickable.
 
-## Running
+## Running: local mode
 
 ```bash
 anchor-editor path/to/corpus            # http://127.0.0.1:5006
@@ -64,11 +64,11 @@ python -m anchor_editor path/to/corpus  # identical
 ```
 
 Serving to other machines: `--host 0.0.0.0`. There is no authentication and no
-access control — anyone who can reach the port can edit and save. Use it on a
-trusted network, or put it behind a reverse proxy.
+access control — anyone who can reach the port can edit and save the files on
+your disk. Use it on a trusted network, or don't expose it: for anything public,
+use web mode below, which cannot write to disk at all.
 
-For a long-lived deployment, run the factory under a real WSGI server rather
-than Flask's development one:
+For a long-lived local deployment, run the factory under a real WSGI server:
 
 ```python
 # wsgi.py
@@ -83,6 +83,40 @@ gunicorn -w 1 wsgi:app
 Keep it to **one worker**: the anchor state lives in that process's memory and is
 flushed to disk on every save. Multiple workers would each hold their own copy
 and overwrite each other's files.
+
+## Running: web mode
+
+```bash
+anchor-editor-web                       # http://127.0.0.1:5006
+anchor-editor-web --host 0.0.0.0 --max-sentences 500
+```
+
+The visitor's corpus lives in their browser; this process writes nothing. See
+[docs/web.md](docs/web.md) for what that means in practice.
+
+### Deploying it
+
+```bash
+docker build -f deploy/Dockerfile -t anchor-editor .
+docker run --rm -p 8000:8000 anchor-editor
+```
+
+Two stages, `python:3.12-slim` plus the `graphviz` system package — no models,
+no Stanza, no filesystem mode. There is no volume to mount and nothing to back
+up. Configuration is environment only (`AE_MAX_UPLOAD_MB`, `AE_MAX_SENTENCES`,
+`AE_MAX_NODES`, `AE_DOT_TIMEOUT`, `AE_SVG_CACHE`, `AE_RATE_PER_MINUTE`); the
+list lives in `deploy/wsgi.py`.
+
+Unlike local mode, **more than one worker is fine here** — the process holds no
+per-user state, so requests are interchangeable. The image runs three.
+
+Behind a proxy, do the rate limiting there: the built-in limiter counts per
+worker, so N workers multiply the allowance.
+
+```nginx
+limit_req_zone $binary_remote_addr zone=anchor:10m rate=2r/s;
+location /api/ { limit_req zone=anchor burst=20 nodelay; proxy_pass http://app; }
+```
 
 ## Troubleshooting
 
